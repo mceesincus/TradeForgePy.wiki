@@ -138,12 +138,7 @@ Response 200 OK
     "is_active": true
   }
 ]
-IGNORE_WHEN_COPYING_START
-content_copy
-download
-Use code with caution.
-Json
-IGNORE_WHEN_COPYING_END
+
 4.2. Contracts
 GET /contracts/search
 
@@ -175,12 +170,7 @@ Response 200 OK
     "underlying_symbol": null
   }
 ]
-IGNORE_WHEN_COPYING_START
-content_copy
-download
-Use code with caution.
-Json
-IGNORE_WHEN_COPYING_END
+
 GET /contracts/{provider_contract_id}
 
 Retrieves detailed information for a single contract by its unique provider ID.
@@ -205,12 +195,7 @@ Response 200 OK
   "multiplier": 5,
   "is_tradable": true
 }
-IGNORE_WHEN_COPYING_START
-content_copy
-download
-Use code with caution.
-Json
-IGNORE_WHEN_COPYING_END
+
 4.3. Positions
 GET /positions
 
@@ -242,12 +227,7 @@ Response 200 OK
     "unrealized_pnl": null
   }
 ]
-IGNORE_WHEN_COPYING_START
-content_copy
-download
-Use code with caution.
-Json
-IGNORE_WHEN_COPYING_END
+
 POST /positions/close
 
 Submits a market order to close all or part of an existing position.
@@ -259,12 +239,6 @@ Request Body:
   "provider_contract_id": "CON.F.US.MES.M25",
   "size_to_close": 1
 }
-IGNORE_WHEN_COPYING_START
-content_copy
-download
-Use code with caution.
-Json
-IGNORE_WHEN_COPYING_END
 
 size_to_close (float, optional): If provided, closes only that many contracts. If omitted, the entire position for that contract is closed.
 
@@ -277,12 +251,7 @@ Response 200 OK
   "initial_order_status": "PENDING_SUBMIT",
   "message": "Close position request submitted."
 }
-IGNORE_WHEN_COPYING_START
-content_copy
-download
-Use code with caution.
-Json
-IGNORE_WHEN_COPYING_END
+
 4.4. Orders
 GET /orders/open
 
@@ -316,12 +285,7 @@ Response 200 OK
     "reason_text": null
   }
 ]
-IGNORE_WHEN_COPYING_START
-content_copy
-download
-Use code with caution.
-Json
-IGNORE_WHEN_COPYING_END
+
 POST /orders/place
 
 Places a new order.
@@ -337,12 +301,6 @@ Request Body:
   "limit_price": 5100.0,
   "stop_price": null
 }
-IGNORE_WHEN_COPYING_START
-content_copy
-download
-Use code with caution.
-Json
-IGNORE_WHEN_COPYING_END
 
 order_type can be MARKET, LIMIT, STOP_MARKET, or STOP_LIMIT.
 
@@ -359,12 +317,7 @@ Response 200 OK
   "initial_order_status": "PENDING_SUBMIT",
   "message": "Order submitted successfully."
 }
-IGNORE_WHEN_COPYING_START
-content_copy
-download
-Use code with caution.
-Json
-IGNORE_WHEN_COPYING_END
+
 POST /orders/cancel/{provider_order_id}
 
 Cancels an open order.
@@ -384,12 +337,7 @@ Response 200 OK
   "success": true,
   "message": "Cancellation request submitted."
 }
-IGNORE_WHEN_COPYING_START
-content_copy
-download
-Use code with caution.
-Json
-IGNORE_WHEN_COPYING_END
+
 4.5. History
 GET /history/trades
 
@@ -421,12 +369,7 @@ Response 200 OK
     "pnl": 0.0
   }
 ]
-IGNORE_WHEN_COPYING_START
-content_copy
-download
-Use code with caution.
-Json
-IGNORE_WHEN_COPYING_END
+
 5. Real-Time Data Streaming (WebSocket)
 
 The service provides a single WebSocket endpoint for streaming real-time market and user data. This eliminates the need for constant polling.
@@ -459,12 +402,6 @@ To subscribe, send a JSON message with the following structure:
     "data_types": ["ORDER_UPDATE", "POSITION_UPDATE", "USER_TRADE", "ACCOUNT_UPDATE"]
   }
 }
-IGNORE_WHEN_COPYING_START
-content_copy
-download
-Use code with caution.
-Json
-IGNORE_WHEN_COPYING_END
 
 action: Must be "subscribe".
 
@@ -499,12 +436,7 @@ event_type: "QUOTE"
     "last_price": 5150.50
   }
 }
-IGNORE_WHEN_COPYING_START
-content_copy
-download
-Use code with caution.
-Json
-IGNORE_WHEN_COPYING_END
+
 Order Update Event
 
 event_type: "ORDER_UPDATE"
@@ -524,12 +456,7 @@ event_type: "ORDER_UPDATE"
     }
   }
 }
-IGNORE_WHEN_COPYING_START
-content_copy
-download
-Use code with caution.
-Json
-IGNORE_WHEN_COPYING_END
+
 Position Update Event
 
 event_type: "POSITION_UPDATE"
@@ -547,12 +474,6 @@ event_type: "POSITION_UPDATE"
     }
   }
 }
-IGNORE_WHEN_COPYING_START
-content_copy
-download
-Use code with caution.
-Json
-IGNORE_WHEN_COPYING_END
 
 Other event types (TRADE, DEPTH, USER_TRADE, ACCOUNT_UPDATE) follow a similar, consistent structure.
 
@@ -568,8 +489,3 @@ The API uses standard HTTP status codes:
 
 500 Internal Server Error: An unexpected error occurred on the server, often related to an issue communicating with the provider's API. The response body may contain error details.
 
-IGNORE_WHEN_COPYING_START
-content_copy
-download
-Use code with caution.
-IGNORE_WHEN_COPYING_END
