@@ -1,73 +1,100 @@
-Welcome to the TradeForgePy wiki!
+# TradeForgePy - API Documentation
 
-This documentation is designed to be a complete guide for a developer looking to use the service as a backend for a trading application.
+This document provides comprehensive documentation for the **TradeForgePy FastAPI service**. It is designed for developers who wish to use this service as a backend for trading applications, dashboards, or bots.
 
-TradeForgePy - API Documentation
-1. Overview
+## Table of Contents
+1.  [Overview](#1-overview)
+2.  [Getting Started](#2-getting-started)
+    *   [2.1. Prerequisites](#21-prerequisites)
+    *   [2.2. Installation](#22-installation)
+    *   [2.3. Configuration](#23-configuration)
+    *   [2.4. Running the Service](#24-running-the-service)
+3.  [Core Concepts & Data Models](#3-core-concepts--data-models)
+4.  [REST API Endpoints](#4-rest-api-endpoints)
+    *   [4.1. Accounts](#41-accounts)
+    *   [4.2. Contracts](#42-contracts)
+    *   [4.3. Positions](#43-positions)
+    *   [4.4. Orders](#44-orders)
+    *   [4.5. History](#45-history)
+5.  [Real-Time Data Streaming (WebSocket)](#5-real-time-data-streaming-websocket)
+    *   [5.1. Connection Workflow](#51-connection-workflow)
+    *   [5.2. Subscription Message](#52-subscription-message)
+    *   [5.3. Streamed Event Format](#53-streamed-event-format)
+6.  [Error Handling](#6-error-handling)
 
-TradeForgePy is a generic, provider-agnostic Python library designed to offer a clean, consistent, and asynchronous interface for interacting with various trading platform APIs. The project's core philosophy is to separate a generic core from provider-specific implementations, allowing for easy expansion and maintenance.
+---
 
-This document details the API for the FastAPI service built on top of the TradeForgePy library. The service provides a robust set of RESTful endpoints and a real-time WebSocket stream for all core trading functionalities.
+## 1. Overview
 
-The first and currently implemented provider is for the TopStepX platform.
+**TradeForgePy** is a generic, provider-agnostic Python library designed to offer a clean, consistent, and asynchronous interface for interacting with various trading platform APIs. The project's core philosophy is to separate a generic core from provider-specific implementations, allowing for easy expansion and maintenance.
 
-2. Getting Started
+This document details the API for the **FastAPI service** built on top of the `TradeForgePy` library. The service provides a robust set of RESTful endpoints and a real-time WebSocket stream for all core trading functionalities.
+
+The first and currently implemented provider is for the **TopStepX** platform.
+
+## 2. Getting Started
 
 Follow these steps to set up and run the TradeForgePy API service on your local machine.
 
-Prerequisites
+### 2.1. Prerequisites
 
-Python 3.11 or higher
+*   Python 3.11 or higher
+*   Git
 
-Git
+### 2.2. Installation
 
-Installation
+1.  **Clone the Repository**
+    ```bash
+    git clone https://path/to/your/tradeforgepy/repo.git
+    cd TradeForgePy
+    ```
 
-Clone the Repository
+2.  **Install Dependencies**
+    It is highly recommended to use a virtual environment.
+    ```bash
+    python -m venv venv
+    source venv/bin/activate  # On Windows, use `venv\Scripts\activate`
+    pip install -r requirements.txt
+    ```
 
-git clone https://path/to/your/tradeforgepy/repo.git
-cd TradeForgePy
+### 2.3. Configuration
 
+The service requires API credentials to connect to the trading provider (TopStepX). These are configured via a `.env` file in the project's root directory.
 
-Install Dependencies
-It is highly recommended to use a virtual environment.
+1.  **Create the `.env` file:**
+    Create a file named `.env` in the root of the `TradeForgePy` project.
 
-python -m venv venv
-source venv/bin/activate  # On Windows, use `venv\Scripts\activate`
-pip install -r requirements.txt
+2.  **Add Configuration:**
+    Copy the following template into your `.env` file and replace the placeholder values with your actual TopStepX credentials.
 
-Configuration
+    ```dotenv
+    # .env file
 
-The service requires API credentials to connect to the trading provider (TopStepX). These are configured via a .env file in the project's root directory.
+    # Your TopStepX Username
+    TS_USERNAME="your_topstep_username"
 
-Create the .env file:
-Create a file named .env in the root of the TradeForgePy project.
+    # Your TopStepX API Key (generate this from your TopStepX dashboard)
+    TS_API_KEY="your_topstepx_api_key"
 
-Add Configuration:
-Copy the following template into your .env file and replace the placeholder values with your actual TopStepX credentials.
+    # The environment to connect to. Use "DEMO" for practice/testing or "LIVE" for real funds.
+    # It is STRONGLY recommended to start with "DEMO".
+    TS_ENVIRONMENT="DEMO"
 
-# .env file
+    # (Optional) Default account ID to use for some example/utility scripts
+    TS_CAPTURE_ACCOUNT_ID="your_numeric_account_id"
+    ```
 
-# Your TopStepX Username
-TS_USERNAME="your_topstep_username"
+### 2.4. Running the Service
 
-# Your TopStepX API Key (generate this from your TopStepX dashboard)
-TS_API_KEY="your_topstepx_api_key"
+Once configured, you can run the FastAPI service using `uvicorn`. From the project's root directory, run:
 
-# The environment to connect to. Use "DEMO" for practice/testing or "LIVE" for real funds.
-# It is STRONGLY recommended to start with "DEMO".
-TS_ENVIRONMENT="DEMO"
-
-# (Optional) Default account ID to use for some example/utility scripts
-TS_CAPTURE_ACCOUNT_ID="your_numeric_account_id"
-
-Running the Service
-
-Once configured, you can run the FastAPI service using uvicorn. From the project's root directory, run:
-
+```bash
 uvicorn fastapi_service.main:app --reload
 
-The service will start and be available at http://127.0.0.1:8000. You can access the interactive API documentation (provided by FastAPI/Swagger) at http://127.0.0.1:8000/docs.
+
+The service will start and be available at http://127.0.0.1:8000.
+
+You can access the interactive API documentation (provided by FastAPI/Swagger) at http://127.0.0.1:8000/docs. This is a valuable tool for exploring and testing the API endpoints directly from your browser.
 
 3. Core Concepts & Data Models
 
@@ -83,13 +110,13 @@ Order: Represents a pending or historical order, including its ID, status (e.g.,
 
 Trade: Represents a single fill or execution, detailing the price, quantity, and time of a trade.
 
-All models include a provider_name field ("TopStepX") and a provider_specific_data field containing the raw, unmodified data from the provider's API.
+All models include a provider_name field (e.g., "TopStepX") and a provider_specific_data field containing the raw, unmodified data from the provider's API for further inspection if needed.
 
 4. REST API Endpoints
 
 The following endpoints are available for querying data and executing actions.
 
-Accounts
+4.1. Accounts
 GET /accounts
 
 Retrieves a list of all active trading accounts associated with the configured credentials.
@@ -104,22 +131,20 @@ Response 200 OK
     "account_name": "TS-0012345",
     "balance": 150105.75,
     "currency": "USD",
-    "can_trade": true,
-    "is_active": true
-  },
-  {
-    "provider_name": "TopStepX",
-    "provider_specific_data": { "... raw data ..." },
-    "provider_account_id": "8391037",
-    "account_name": "TS-0012346",
-    "balance": 50050.25,
-    "currency": "USD",
+    "buying_power": null,
+    "cash_balance": null,
+    "margin_balance": null,
     "can_trade": true,
     "is_active": true
   }
 ]
-
-Contracts
+IGNORE_WHEN_COPYING_START
+content_copy
+download
+Use code with caution.
+Json
+IGNORE_WHEN_COPYING_END
+4.2. Contracts
 GET /contracts/search
 
 Searches for tradable contracts.
@@ -142,10 +167,20 @@ Response 200 OK
     "tick_size": 0.25,
     "tick_value": 1.25,
     "price_currency": "USD",
-    "is_tradable": true
+    "multiplier": 5,
+    "min_order_size": null,
+    "max_order_size": null,
+    "is_tradable": true,
+    "expiration_date_utc": null,
+    "underlying_symbol": null
   }
 ]
-
+IGNORE_WHEN_COPYING_START
+content_copy
+download
+Use code with caution.
+Json
+IGNORE_WHEN_COPYING_END
 GET /contracts/{provider_contract_id}
 
 Retrieves detailed information for a single contract by its unique provider ID.
@@ -167,10 +202,16 @@ Response 200 OK
   "tick_size": 0.25,
   "tick_value": 1.25,
   "price_currency": "USD",
+  "multiplier": 5,
   "is_tradable": true
 }
-
-Positions
+IGNORE_WHEN_COPYING_START
+content_copy
+download
+Use code with caution.
+Json
+IGNORE_WHEN_COPYING_END
+4.3. Positions
 GET /positions
 
 Retrieves a list of all open positions for a specific account.
@@ -188,7 +229,8 @@ Response 200 OK
     "provider_account_id": "8391036",
     "provider_contract_id": "CON.F.US.MES.M25",
     "quantity": 2,
-    "average_entry_price": 5150.25
+    "average_entry_price": 5150.25,
+    "unrealized_pnl": null
   },
   {
     "provider_name": "TopStepX",
@@ -196,10 +238,16 @@ Response 200 OK
     "provider_account_id": "8391036",
     "provider_contract_id": "CON.F.US.MNQ.M25",
     "quantity": -1,
-    "average_entry_price": 18100.5
+    "average_entry_price": 18100.5,
+    "unrealized_pnl": null
   }
 ]
-
+IGNORE_WHEN_COPYING_START
+content_copy
+download
+Use code with caution.
+Json
+IGNORE_WHEN_COPYING_END
 POST /positions/close
 
 Submits a market order to close all or part of an existing position.
@@ -211,6 +259,12 @@ Request Body:
   "provider_contract_id": "CON.F.US.MES.M25",
   "size_to_close": 1
 }
+IGNORE_WHEN_COPYING_START
+content_copy
+download
+Use code with caution.
+Json
+IGNORE_WHEN_COPYING_END
 
 size_to_close (float, optional): If provided, closes only that many contracts. If omitted, the entire position for that contract is closed.
 
@@ -223,8 +277,13 @@ Response 200 OK
   "initial_order_status": "PENDING_SUBMIT",
   "message": "Close position request submitted."
 }
-
-Orders
+IGNORE_WHEN_COPYING_START
+content_copy
+download
+Use code with caution.
+Json
+IGNORE_WHEN_COPYING_END
+4.4. Orders
 GET /orders/open
 
 Retrieves a list of all open (working) orders for a specific account.
@@ -249,10 +308,20 @@ Response 200 OK
     "limit_price": 5100.0,
     "stop_price": null,
     "filled_size": 0,
-    "created_at_utc": "2025-06-11T12:30:00Z"
+    "average_fill_price": null,
+    "time_in_force": "GTC",
+    "created_at_utc": "2025-06-11T12:30:00Z",
+    "updated_at_utc": "2025-06-11T12:30:01Z",
+    "commission": null,
+    "reason_text": null
   }
 ]
-
+IGNORE_WHEN_COPYING_START
+content_copy
+download
+Use code with caution.
+Json
+IGNORE_WHEN_COPYING_END
 POST /orders/place
 
 Places a new order.
@@ -265,8 +334,15 @@ Request Body:
   "order_type": "LIMIT",
   "order_side": "BUY",
   "size": 1,
-  "limit_price": 5100.0
+  "limit_price": 5100.0,
+  "stop_price": null
 }
+IGNORE_WHEN_COPYING_START
+content_copy
+download
+Use code with caution.
+Json
+IGNORE_WHEN_COPYING_END
 
 order_type can be MARKET, LIMIT, STOP_MARKET, or STOP_LIMIT.
 
@@ -283,7 +359,12 @@ Response 200 OK
   "initial_order_status": "PENDING_SUBMIT",
   "message": "Order submitted successfully."
 }
-
+IGNORE_WHEN_COPYING_START
+content_copy
+download
+Use code with caution.
+Json
+IGNORE_WHEN_COPYING_END
 POST /orders/cancel/{provider_order_id}
 
 Cancels an open order.
@@ -303,11 +384,16 @@ Response 200 OK
   "success": true,
   "message": "Cancellation request submitted."
 }
-
-History
+IGNORE_WHEN_COPYING_START
+content_copy
+download
+Use code with caution.
+Json
+IGNORE_WHEN_COPYING_END
+4.5. History
 GET /history/trades
 
-Retrieves the trade history for an account within a given time range.
+Retrieves the trade history (fills) for an account within a given time range.
 
 Query Parameters:
 
@@ -331,25 +417,31 @@ Response 200 OK
     "quantity": 1,
     "side": "BUY",
     "timestamp_utc": "2025-06-11T14:05:10Z",
-    "commission": 2.12
+    "commission": 2.12,
+    "pnl": 0.0
   }
 ]
-
+IGNORE_WHEN_COPYING_START
+content_copy
+download
+Use code with caution.
+Json
+IGNORE_WHEN_COPYING_END
 5. Real-Time Data Streaming (WebSocket)
 
 The service provides a single WebSocket endpoint for streaming real-time market and user data. This eliminates the need for constant polling.
 
 Endpoint URL: ws://127.0.0.1:8000/ws/stream
 
-Connection and Subscription Workflow
+5.1. Connection Workflow
 
-Connect: Establish a WebSocket connection to the endpoint.
+Connect: Establish a WebSocket connection to the endpoint. The underlying library will handle authentication and maintaining a resilient connection.
 
 Subscribe: Send a single JSON message to the server to subscribe to the data feeds you need.
 
-Receive Events: The server will start pushing event messages to you as they occur.
+Receive Events: The server will start pushing event messages to you as they occur. If the connection drops, the library will attempt to reconnect and re-subscribe automatically.
 
-Subscription Message Format
+5.2. Subscription Message
 
 To subscribe, send a JSON message with the following structure:
 
@@ -360,27 +452,35 @@ To subscribe, send a JSON message with the following structure:
       "CON.F.US.MES.M25",
       "CON.F.US.MNQ.M25"
     ],
-    "data_types": ["QUOTE", "DEPTH"]
+    "data_types": ["QUOTE", "DEPTH", "TRADE"]
   },
   "user_data": {
     "provider_account_ids": ["8391036"],
-    "data_types": ["ORDER_UPDATE", "POSITION_UPDATE", "USER_TRADE"]
+    "data_types": ["ORDER_UPDATE", "POSITION_UPDATE", "USER_TRADE", "ACCOUNT_UPDATE"]
   }
 }
+IGNORE_WHEN_COPYING_START
+content_copy
+download
+Use code with caution.
+Json
+IGNORE_WHEN_COPYING_END
+
+action: Must be "subscribe".
 
 market_data: (Optional) Subscribes to public market data.
 
 provider_contract_ids: A list of contract IDs.
 
-data_types: A list containing QUOTE, TRADE, or DEPTH.
+data_types: A list containing one or more of QUOTE, TRADE, or DEPTH.
 
 user_data: (Optional) Subscribes to private account data.
 
 provider_account_ids: A list of account IDs.
 
-data_types: A list containing ORDER_UPDATE, POSITION_UPDATE, ACCOUNT_UPDATE, or USER_TRADE.
+data_types: A list containing one or more of ORDER_UPDATE, POSITION_UPDATE, ACCOUNT_UPDATE, or USER_TRADE.
 
-Streamed Event Format
+5.3. Streamed Event Format
 
 All messages received from the server will be JSON objects with two top-level keys: event_type and data.
 
@@ -399,7 +499,12 @@ event_type: "QUOTE"
     "last_price": 5150.50
   }
 }
-
+IGNORE_WHEN_COPYING_START
+content_copy
+download
+Use code with caution.
+Json
+IGNORE_WHEN_COPYING_END
 Order Update Event
 
 event_type: "ORDER_UPDATE"
@@ -415,12 +520,16 @@ event_type: "ORDER_UPDATE"
       "provider_order_id": "123456790",
       "status": "FILLED",
       "filled_size": 1,
-      "average_fill_price": 5150.50,
-      "... other order fields ..."
+      "average_fill_price": 5150.50
     }
   }
 }
-
+IGNORE_WHEN_COPYING_START
+content_copy
+download
+Use code with caution.
+Json
+IGNORE_WHEN_COPYING_END
 Position Update Event
 
 event_type: "POSITION_UPDATE"
@@ -438,8 +547,14 @@ event_type: "POSITION_UPDATE"
     }
   }
 }
+IGNORE_WHEN_COPYING_START
+content_copy
+download
+Use code with caution.
+Json
+IGNORE_WHEN_COPYING_END
 
-Other event types (TRADE, DEPTH, USER_TRADE, ACCOUNT_UPDATE) follow a similar structure.
+Other event types (TRADE, DEPTH, USER_TRADE, ACCOUNT_UPDATE) follow a similar, consistent structure.
 
 6. Error Handling
 
@@ -452,3 +567,9 @@ The API uses standard HTTP status codes:
 422 Unprocessable Entity: The request was syntactically correct, but contained semantic errors (e.g., missing a required field in a POST body). The response body will contain details.
 
 500 Internal Server Error: An unexpected error occurred on the server, often related to an issue communicating with the provider's API. The response body may contain error details.
+
+IGNORE_WHEN_COPYING_START
+content_copy
+download
+Use code with caution.
+IGNORE_WHEN_COPYING_END
